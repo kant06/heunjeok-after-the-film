@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100f10">
+  <meta name="description" content="Revisit the room from Traces. Explore the flower, the hand, the empty chair and its shadow, and write down what stays with you.">
+  <meta name="room-root" content="../">
+  <title>Traces · The Room After the Film</title>
+  <link rel="icon" type="image/png" href="../assets/mark.png">
+  <link rel="preload" href="../assets/room-serif.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../room.css">
+  <script defer src="../world-model.js"></script>
+  <script defer src="../depth.js"></script>
+  <script defer src="../walk.js"></script>
+  <script defer src="../room.js"></script>
+</head>
+<body>
+  <a class="skip" href="#room-controls">Skip to scene selection</a>
+  <div class="shell" id="shell" data-view="explore" data-ending="a">
+    <header class="mast">
+      <div class="wordmark"><span class="flower-seal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b></b></span><span hidden></span></div>
+      <span class="mast-rule" hidden></span><span class="mast-context" hidden></span>
+      <div class="mast-actions">
+        <button id="sound" class="bare sound" type="button" aria-pressed="false"><span class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label">Play sound</span></button>
+        <span class="action-rule" aria-hidden="true"></span><button class="bare info-button" id="about" type="button" aria-label="Room guide"><span class="info-icon" aria-hidden="true">i</span><span>Guide</span></button>
+      </div>
+    </header>
+    <main class="room" id="room" aria-label="The room from Traces">
+      <div class="ambient" id="ambient" aria-hidden="true"></div>
+      <div class="window" id="window">
+        <div class="world" id="world">
+          <div class="drift" id="drift">
+            <div class="surface"><img class="plate" id="plate-one" src="../assets/a-room.webp" alt="" fetchpriority="high" draggable="false"><img class="plate back" id="plate-two" alt="" draggable="false"></div>
+            <div class="markers" id="markers" role="group" aria-label="Details to explore">
+              <button data-object="flower" class="marker pin-flower" type="button"><i class="pin-dot"></i><span class="pin-tag">Flower</span></button>
+              <button data-object="hand" class="marker pin-hand" type="button"><i class="pin-dot"></i><span class="pin-tag">Hand</span></button>
+              <button data-object="chair" class="marker pin-chair" type="button"><i class="pin-dot"></i><span class="pin-tag">Empty chair</span></button>
+              <button data-object="shadow" class="marker pin-shadow" type="button"><i class="pin-dot"></i><span class="pin-tag">Faint shadow</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <canvas class="walk-canvas" id="walk-canvas" aria-label="Three-dimensional room" tabindex="-1" hidden></canvas>
+      <div class="walk-pins" id="walk-pins" role="group" aria-label="Details in the room" hidden></div>
+      <div class="shade" aria-hidden="true"></div>
+      <section class="copy intro" id="intro" aria-labelledby="intro-lead">
+        <div class="overline" hidden><span class="gold-line"></span><span id="ending-intro"></span></div>
+        <h1 id="room-title" hidden></h1>
+        <p class="lead" id="intro-lead" role="heading" aria-level="1">Select a detail to discover its meaning.</p>
+        <p class="guide">Walk up to the flower, the hand or the empty chair.</p>
+        <div class="intro-actions">
+          <button class="enter-button" id="enter-room" type="button"><span class="enter-icon" aria-hidden="true"></span>Enter the room</button>
+          <button class="still-button" id="quiet" type="button"><span class="frame-icon" aria-hidden="true"></span>Keep looking</button>
+        </div>
+      </section>
+      <section class="walk-ui" id="walk-ui" aria-label="Room controls" hidden>
+        <div class="walk-heading"><div class="overline"><span class="gold-line"></span><span id="walk-ending"></span></div><div class="walk-heading-row"><h2>Inside the room</h2><button id="leave-walk" type="button">Back to scene</button></div></div>
+        <div class="walk-help"><span class="keyboard-help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to move <i></i> Drag to look around</span><span class="touch-help">Use the pad to walk. Swipe to look around.</span></div>
+        <div id="walk-objects" class="walk-objects" role="group" aria-label="Walk to a detail"><button type="button" data-walk="flower">Flower</button><button type="button" data-walk="hand">Hand</button><button type="button" data-walk="chair">Empty chair</button><button type="button" data-walk="shadow">Faint shadow</button></div>
+        <button id="nearby" class="nearby" type="button" hidden></button>
+        <div class="pad" id="pad" role="group" aria-label="Movement pad"><button type="button" data-key="w" aria-label="Move forward">▴</button><button type="button" data-key="a" aria-label="Move left">◂</button><button type="button" data-key="d" aria-label="Move right">▸</button><button type="button" data-key="s" aria-label="Move backward">▾</button></div>
+        <div id="walk-map" class="walk-map"><canvas id="map" width="148" height="98" aria-label="Your position in the room"></canvas><button id="reset-position" type="button">To entrance</button></div>
+      </section>
+      <section class="copy notebook" id="notebook" hidden aria-labelledby="object-heading">
+        <h2 id="object-heading" tabindex="-1" aria-describedby="object-meaning"></h2>
+        <p id="object-meaning" aria-live="polite"></p>
+        <textarea id="sentence" rows="3" placeholder="Write your thoughts here." aria-label="Your thoughts" aria-describedby="object-meaning" spellcheck="false"></textarea>
+        <div class="chair-tools" id="chair-tools" hidden>
+          <div class="chair-times" id="chair-times" role="group" aria-label="Choose a moment">
+            <button type="button" data-time="first" aria-pressed="false">At the beginning</button><button type="button" data-time="last" aria-pressed="true">At the end</button>
+          </div>
+          <button class="detail-link" type="button" id="chair-detail" aria-controls="object-heading object-meaning">Explore the shadow</button>
+        </div>
+        <button type="button" class="back-link" id="leave-note"><span class="door-icon" aria-hidden="true"></span>Back to the room</button>
+      </section>
+      <div class="quiet-bar" id="quiet-bar" hidden><button class="quiet-return" id="quiet-return" type="button"><span class="frame-icon" aria-hidden="true"></span>Back to the room</button></div>
+      <div id="room-controls" class="room-index" tabindex="-1">
+        <nav class="endings" aria-label="Scene selection">
+          <a class="ending-card" id="link-a" href="../a/" data-ending="a" aria-label="The Reattached Petal" aria-current="page"><img src="../assets/a-room-detail.webp" width="70" height="48" alt=""><span class="card-words" hidden></span><i class="current-mark" aria-hidden="true"></i></a>
+          <a class="ending-card" id="link-b" href="../b/" data-ending="b" aria-label="Light After the Fall"><img src="../assets/b-room-detail.webp" width="70" height="48" alt=""><span class="card-words" hidden></span><i class="current-mark" aria-hidden="true"></i></a>
+        </nav>
+        <button class="wide-link" id="room-view" type="button"><span class="wide-icon" aria-hidden="true"></span><span>View the whole room</span></button>
+      </div>
+      <p class="sr-only" id="scene-description"></p><div class="sr-only" role="status" id="status" aria-live="polite"></div>
+    </main>
+  </div>
+  <dialog id="guide-dialog" aria-label="Room guide">
+    <div class="dialog-head"><span class="overline"><span class="gold-line"></span>Traces</span><button type="button" id="close-guide" class="close" aria-label="Close room guide">×</button></div>
+    <h2 id="guide-title" hidden></h2>
+    <p>One hand puts the petals back. Another lets them fall. After the film ends, you can stay in the room a little longer.</p>
+    <p>Walk with the arrow keys or W, A, S and D. Drag to look around. On a phone, walk with the pad and swipe to turn. Select a label to approach it, or press E to look closer when you are nearby.</p>
+    <p>Choose a detail to read its meaning. At the empty chair, you can also explore the shadow and compare the beginning with the end. Your thoughts are saved in this tab.</p>
+    <button class="primary" type="button" id="guide-return">Back to the room</button>
+  </dialog>
+  <noscript>Enable JavaScript to explore the room and write down your thoughts.</noscript>
+</body>
+</html>
