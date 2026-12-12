@@ -3,13 +3,18 @@
 
   const $ = id => document.getElementById(id),
     clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const eyeHeight = 1.265;
   const homes = {
-    flower: [.62, .67],
-    hand: [.10, 1.25],
-    chair: [1.38, -1.02],
-    shadow: [.92, -2.48]
+    flower: [.37, 1.07],
+    hand: [-.35, 1.02],
+    chair: [.59, .98],
+    shadow: [.49, 1.20]
   };
-  const solids = [[-1.10, .94, -1.06, .02], [-.97, -.34, .18, .83], [.07, .62, -1.95, -1.34], [-2.97, -1.91, -3.16, -2.55], [1.52, 2.97, -3.16, -2.58]];
+  const solids = [
+    [-.46,.674,-.417,.417], [-1.10,-.46,-.335,.335], [.774,1.31,-.245,.245],
+    [-2.99,-1.93,-3.41,-2.775], [1.54,3.05,2.925,3.56], [2.855,3.18,-.31,2.23],
+    [-1.38,-.16,3.4,3.61]
+  ];
   const normAngle = v => Math.atan2(Math.sin(v), Math.cos(v));
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   function clear(x, z) {
@@ -94,10 +99,10 @@
     exit
   }) {
     const initial = {
-      x: .91,
-      z: 2.48,
-      yaw: -.28,
-      pitch: -.085
+      x: -.286,
+      z: 2.47,
+      yaw: .092,
+      pitch: -.153
     };
     const player = {
       ...initial
@@ -119,8 +124,10 @@
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const heldPointers = new Map();
     function point(o) {
-      if (o === 'shadow') return [.32, 1.24, -3.46];
-      return o === 'flower' ? branch() === 'a' ? [-.018, 1.627, -.56] : [.14, .871, -.30] : o === 'hand' ? branch() === 'a' ? [-.12, 1.445, -.423] : [-.09, .92, -.24] : [.335, 1.02, -1.78];
+      if (o === 'shadow') return [.944, 1.105, -.014];
+      if (o === 'chair') return [1.127, .699, .172];
+      if (o === 'flower') return branch() === 'a' ? [.014, 1.199, .02] : [.25, .747, .143];
+      return branch() === 'a' ? [-.167, 1.084, .134] : [-.34, .782, .167];
     }
     function basis() {
       const y = player.yaw,
@@ -130,11 +137,11 @@
         cp = Math.cos(p),
         sp = Math.sin(p);
       return {
-        eye: [player.x, 1.44, player.z],
+        eye: [player.x, eyeHeight, player.z],
         forward: [sy * cp, sp, -cy * cp],
         right: [cy, 0, sy],
         up: [-sy * sp, cp, cy * sp],
-        lens: 1 / Math.tan((innerWidth < 700 ? 62 : 52) * Math.PI / 360)
+        lens: Math.min(2.54, 1.79 * canvas.clientWidth / Math.max(1, canvas.clientHeight))
       };
     }
     function project(pt, cam, W, H) {
@@ -194,14 +201,14 @@
         H = canvas.clientHeight;
       if (W < 1 || H < 1) return;
       const cam = basis();
-      engine.draw(cam, branch(), W, H);
+      engine.draw(cam, branch(), W, H, !!(drag || keys.size || auto));
       const [glowX, glowY, depth] = project(point('flower'), cam, W, H);
       const visibleGlow = depth > .2 && glowX > -50 && glowX < W + 50 && glowY > -50 && glowY < H + 50;
-      pins.style.setProperty('--glow-alpha', visibleGlow ? branch() === 'a' ? '.73' : '.49' : '0');
+      pins.style.setProperty('--glow-alpha', visibleGlow ? branch() === 'a' ? '.5' : '.15' : '0');
       if (visibleGlow) {
         pins.style.setProperty('--glow-x', glowX + 'px');
         pins.style.setProperty('--glow-y', glowY + 'px');
-        pins.style.setProperty('--glow-size', clamp(H * .51 / depth, 42, 275) + 'px');
+        pins.style.setProperty('--glow-size', clamp(H * cam.lens * .33 / depth, 48, 465) + 'px');
       }
       let closest = null,
         distance = Infinity;
@@ -215,7 +222,7 @@
         const [x, y, z] = project(target, cam, W, H);
         const d = dist([player.x, player.z], [target[0], target[2]]);
         const range = k === 'shadow' ? 6.5 : 5.6;
-        b.hidden = z < .12 || x < 22 || x > W - 38 || y < 24 || y > H - 70 || d > range || !!auto;
+        b.hidden = z < .12 || x < 22 || x > W - 22 || y < 24 || y > H - 70 || d > range || !!auto;
         b.style.left = x.toFixed(2) + 'px';
         b.style.top = y.toFixed(2) + 'px';
         const name = subjectName(k);
@@ -233,7 +240,7 @@
     }
     function turnAt(v, amount) {
       const dx = v[0] - player.x,
-        dy = v[1] - 1.44,
+        dy = v[1] - eyeHeight,
         dz = v[2] - player.z;
       player.yaw += normAngle(Math.atan2(dx, -dz) - player.yaw) * amount;
       player.pitch += (Math.atan2(dy, Math.hypot(dx, dz)) - player.pitch) * amount;
@@ -352,6 +359,7 @@
       });
       for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(name, () => {
         drag = null;
+        request();
       });
     }
     function nameKey(e) {
@@ -387,12 +395,13 @@
     });
     addEventListener('keyup', e => {
       const k = nameKey(e);
-      if (k) keys.delete(k);
+      if (k && keys.delete(k)) request();
     });
     function clearInput() {
       keys.clear();
       heldPointers.clear();
       drag = null;
+      request();
     }
     addEventListener('blur', clearInput);
     document.addEventListener('visibilitychange', () => {
@@ -410,12 +419,13 @@
       for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => {
         keys.delete(heldPointers.get(e.pointerId));
         heldPointers.delete(e.pointerId);
+        request();
       });
       el.addEventListener('click', e => {
         if (e.detail === 0 && live) {
           keys.add(el.dataset.key);
           request();
-          setTimeout(() => keys.delete(el.dataset.key), 170);
+          setTimeout(() => { keys.delete(el.dataset.key); request(); }, 170);
         }
       });
     }
@@ -444,10 +454,11 @@
     return {
       open() {
         live = true;
+        $('room').scrollTop = 0;
         canvas.hidden = false;
         pins.hidden = false;
         if (!engine) {
-          const r = window.makeRoomRenderer(canvas);
+          const r = window.makeRoomRenderer(canvas, request);
           engine = r.renderer;
           canvas = r.canvas;
           canvas.hidden = false;
