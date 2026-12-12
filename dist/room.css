@@ -1454,3 +1454,48 @@ dialog .primary {
   background:radial-gradient(ellipse at center,rgba(255,227,156,.52) 0%,rgba(255,216,147,.27) 17%,rgba(255,195,105,.12) 38%,transparent 70%);
   mix-blend-mode:screen;
 }
+
+/* In walk mode keep the view unobstructed. The object list remains available
+   to touch and keyboard users at every camera angle. */
+.walk-pin .pin-tag {
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(3px);
+  transition:opacity .2s,transform .2s;
+}
+.walk-pin:hover .pin-tag,.walk-pin:focus-visible .pin-tag {
+  transform:translateY(0);
+  opacity:1;
+}
+.walk-pin .pin-dot {
+  width:14px;
+  height:14px;
+  background:#20191061;
+  border-color:#ffe8bca6;
+  box-shadow:0 0 0 3px #42362538,0 1px 8px #08081645;
+}
+.walk-pin .pin-dot:before { inset:4px; background:#fff2cd; }
+.walk-pin-flower .pin-dot { background:#36210b37; }
+.walk-pin:focus-visible,.walk-pin:hover { z-index:5; }
+.shell[data-view=walk] .shade {
+  pointer-events:none;
+  background:linear-gradient(180deg,#0a0a104d,transparent 19%,transparent 72%,#08070bb5),
+    radial-gradient(ellipse 49% 45% at top left,#04040899,transparent);
+}
+.walk-help,.walk-heading {text-shadow:0 2px 12px #07060ad1;}
+@media (min-width: 701px) and (max-width: 1180px) {
+  .walk-help .keyboard-help {display:block;max-width:242px;font-size:13px;}
+  .walk-help .keyboard-help kbd {margin-right:3px;}
+  .walk-help .keyboard-help i {display:block;visibility:hidden;height:6px;}
+  .walk-heading-row {gap:12px;}
+  .walk-heading h2 {font-size:25px;}
+}
+.shell[data-view=walk] .room {overflow:clip;}
+@media (min-width:701px) {
+  .shell[data-view=walk] .room {min-height:calc(100svh - var(--mast));}
+}
+@media (max-width:380px) {
+  .walk-heading h2 {font-size:20px;}
+  .walk-heading-row {gap:0 8px;}
+  .walk-help {top:calc(3.5% + 94px);}
+}

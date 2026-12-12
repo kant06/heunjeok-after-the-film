@@ -20,7 +20,9 @@
     paper: 14,
     black: 15,
     trim: 16,
-    book: 17
+    book: 17,
+    face: 18, knit: 19, sleeve: 20, palm: 21, trousers: 22,
+    farSleeve: 23, palmRest: 24, muslin: 25, neck: 26, curls: 27
   };
   const palette = [[.31, .29, .285], [.29, .245, .208], [.39, .30, .225], [.225, .185, .155], [.36, .31, .265], [.31, .32, .19], [.28, .32, .20], [.96, .75, .44], [.72, .49, .22], [.235, .23, .235], [.57, .445, .37], [.14, .135, .14], [.41, .46, .50], [.40, .33, .22], [.49, .44, .37], [.10, .10, .105], [.28, .26, .24], [.29, .24, .235]];
   const add = (a, b) => a.map((v, i) => v + b[i]);
@@ -104,169 +106,274 @@
       quad(...v.map(x => x[0]), mat, v.map(x => x[1]));
     }
   }
-  function chair(x, z, dir) {
-    const wood = M.darkWood;
-    box([x, .493, z], [.52, .068, .48], wood, .025);
-    for (const a of [-1, 1]) for (const b of [-1, 1]) rod([x + a * .234, .015, z + b * .213], [x + a * .196, .489, z + b * .177], .023, .031, wood, 9);
-    for (const side of [-1, 1]) {
-      box([x + side * .216, .412, z], [.037, .094, .405], wood);
-      rod([x + side * .217, .491, z + dir * .195], [x + side * .234, 1.185, z + dir * .26], .028, .032, wood, 10);
+
+  // The set stays in place when the ending changes. The two chairs run along X.
+  function chair(x, direction) {
+    const d = direction, wood = M.darkWood;
+    box([x,.437,0], [.468,.05,.476], wood,.023);
+    for (const side of [-1,1]) {
+      const z = side*.195;
+      for (const end of [-1,1]) {
+        const foot = [x+end*.207,.001,side*.211];
+        const knee = [x+end*.182,.419,z];
+        rod(foot,knee,.016,.025,wood,12);
+        lathe([foot[0],0,foot[2]],[[0,.014],[.012,.019],[.026,.016]],wood,12);
+      }
+      box([x,.39,z],[.377,.059,.026],wood);
+      box([x+d*.182,.39,0],[.026,.059,.40],wood);
+      rod([x-.19,.19,z],[x+.19,.19,z],.013,.013,wood);
+      const post = [[x+.194*d,.435,z],[x+.209*d,.66,z],[x+.249*d,.926,z*1.09],[x+.262*d,1.018,z*1.12]];
+      chain(post,[.021,.019,.020,.019],wood,16);
     }
-    for (const y of [.416, .235]) box([x, y, z + dir * .188], [.426, .032, .034], wood);
-    box([x, 1.14, z + dir * .25], [.54, .104, .052], wood, .019);
-    box([x, .64, z + dir * .204], [.455, .044, .043], wood);
-    for (const d of [-.145, -.049, .049, .145]) box([x + d, .883, z + dir * .22], [.033, .48, .029], wood, .007);
-  }
-  // An enclosed room, finished on all four sides for free movement and turning.
-  box([0, -.074, .075], [6.60, .14, 7.25], M.floor);
-  box([0, 2.99, .075], [6.60, .15, 7.25], M.wall);
-  box([0, 1.47, -3.53], [6.60, 2.96, .13], M.wall);
-  box([0, 1.47, 3.68], [6.60, 2.96, .13], M.wall);
-  for (const s of [-1, 1]) {
-    box([s * 3.27, 1.47, .075], [.13, 2.96, 7.21], M.wall);
-    box([s * 3.19, .079, .075], [.07, .135, 7.10], M.trim);
-  }
-  for (const zz of [-3.44, 3.59]) box([0, .08, zz], [6.44, .135, .07], M.trim);
-  // The recessed window carries the same diffuse light that fills the film set.
-  box([3.174, 1.69, -.67], [.045, 1.37, 1.64], M.glass);
-  for (const zz of [-1.5, .16]) box([3.11, 1.69, zz], [.12, 1.48, .061], M.darkWood);
-  for (const yy of [.982, 2.398]) box([3.11, yy, -.67], [.12, .066, 1.73], M.darkWood);
-  box([3.115, 1.69, -.67], [.092, .034, 1.62], M.trim);
-  box([3.115, 1.69, -.67], [.10, 1.36, .036], M.trim);
-  box([3.07, .935, -.67], [.25, .067, 1.83], M.wood);
-  // Closed door behind the visitor and built-in details beside it.
-  box([-.76, 1.06, 3.565], [1.04, 2.13, .055], M.darkWood);
-  for (const x of [-1.3, -.22]) box([x, 1.08, 3.53], [.07, 2.19, .105], M.trim);
-  box([-.76, 2.17, 3.53], [1.15, .073, .10], M.trim);
-  for (const yy of [.59, 1.57]) box([-.76, yy, 3.528], [.78, .70, .024], M.wood);
-  oval([-.37, .955, 3.475], [.042, .041, .050], M.metal, 11, 7);
-  // Sideboard, books and pottery are visible when the visitor turns around.
-  box([-2.43, .91, -2.85], [.98, 1.81, .53], M.darkWood, .019);
-  box([-2.43, 1.85, -2.85], [1.05, .073, .62], M.wood);
-  for (const x of [-2.67, -2.19]) {
-    box([x, .94, -2.566], [.451, 1.57, .039], M.wood, .015);
-    box([x, .94, -2.541], [.368, 1.43, .018], M.darkWood);
-  }
-  for (const x of [-2.49, -2.37]) oval([x, .95, -2.505], [.018, .027, .016], M.metal, 8, 5);
-  lathe([-2.56, 1.884, -2.82], [[0, .055], [.025, .079], [.13, .082], [.19, .044], [.215, .038]], M.ceramic, 20);
-  box([2.25, .76, -2.87], [1.40, .075, .52], M.wood);
-  for (const x of [1.69, 2.81]) for (const z of [-3.05, -2.70]) box([x, .374, z], [.061, .75, .06], M.darkWood);
-  for (let i = 0; i < 3; i++) {
-    grain = .90 + i * .055;
-    box([2.01 + i % 2 * .023, .82 + i * .037, -2.87], [.35, .032, .23], i === 1 ? M.paper : M.book, .006);
-  }
-  grain = 1;
-  lathe([2.57, .799, -2.88], [[0, .057], [.028, .082], [.15, .079], [.212, .033], [.264, .031]], M.ceramic, 22);
-  // Desk and the two matching chairs from the film.
-  box([-.08, .80, -.52], [2.04, .095, 1.06], M.wood, .022);
-  for (const x of [-.98, .82]) for (const z of [-.956, -.084]) rod([x, .008, z], [x, .76, z], .045, .061, M.darkWood, 9);
-  for (const x of [-.997, .837]) box([x, .706, -.52], [.061, .125, .91], M.darkWood);
-  for (const z of [-.981, -.059]) box([-.08, .706, z], [1.88, .126, .062], M.wood);
-  chair(.335, -1.61, -1);
-  chair(-.65, .50, 1);
-  // Figure seen from behind or in silhouette. Both sleeves meet their hands.
-  oval([-.65, .725, .48], [.242, .29, .18], M.cloth, 22, 13);
-  oval([-.64, .995, .402], [.233, .352, .165], M.cloth, 24, 14);
-  oval([-.62, 1.325, .335], [.077, .124, .075], M.cloth, 14, 8);
-  oval([-.62, 1.475, .34], [.132, .172, .12], M.hair, 24, 14);
-  oval([-.61, 1.506, .36], [.142, .15, .129], M.hair, 22, 12);
-  for (const side of [-1, 1]) {
-    const x = -.66 + side * .131;
-    chain([[x, .603, .42], [x, .554, .13], [x, .28, .02], [x, .08, .14]], [.09, .09, .057, .04], M.cloth, 10);
-    oval([x, .055, .10], [.071, .047, .109], M.darkWood, 12, 7);
-  }
-  const V = [-.035, .851, -.54];
-  lathe(V, [[0, .087], [.012, .123], [.035, .125], [.055, .106], [.093, .158], [.166, .196], [.231, .187], [.294, .154], [.353, .092], [.390, .063], [.404, .066], [.416, .083], [.426, .086], [.435, .080], [.434, .064], [.411, .06], [.386, .053]], M.ceramic, 48);
-  oval([V[0], 1.261, V[2]], [.061, .013, .061], M.black, 20, 5);
-  const F = [-.018, 1.627, -.56];
-  chain([[-.04, 1.265, -.54], [-.053, 1.37, -.544], [-.048, 1.47, -.551], [-.033, 1.56, -.555], F], [.0046, .0045, .0039, .0033, .003], M.stem);
-  function leaf(o, d, up, len, w, mat) {
-    const u = unit(d),
-      v = unit(cross(u, up)),
-      normal = unit(cross(v, u));
-    const rows = [];
-    for (let k = 0; k <= 10; k++) {
-      const t = k / 10;
-      const spread = w * Math.pow(Math.max(0, Math.sin(Math.PI * t)), .77);
-      const rr = [];
-      for (const q of [-1, 0, 1]) rr.push(add(o, add(mul(u, t * len), add(mul(v, q * spread), mul(normal, Math.sin(t * Math.PI) * .012 * (1 - Math.abs(q) * 1.6))))));
-      rows.push(rr);
+    rod([x+.19,.196,-.19],[x+.19,.196,.19],.012,.012,wood);
+    rod([x-.19,.196,-.19],[x-.19,.196,.19],.012,.012,wood);
+    box([x+.22*d,.608,0],[.033,.044,.408],wood);
+    box([x+.264*d,.987,0],[.052,.086,.482],wood,.016);
+    box([x+.267*d,1.03,0],[.054,.012,.485],M.wood,.005);
+    for (let k=-2;k<=2;k++) {
+      const z = k*.071;
+      chain([[x+.222*d,.62,z],[x+.23*d,.766,z*1.03],[x+.259*d,.967,z*1.1]],[.012,.009,.014],wood,12);
     }
-    for (let k = 0; k < 10; k++) for (let q = 0; q < 2; q++) quad(rows[k][q], rows[k + 1][q], rows[k + 1][q + 1], rows[k][q + 1], mat);
-    chain(rows.map(r => r[1]), rows.map((_, i) => .0015 * (1 - i / 13)), M.stem, 5);
   }
-  leaf([-.05, 1.38, -.542], [-.9, .55, .12], [0, .4, 1], .142, .030, M.leaf);
-  leaf([-.05, 1.407, -.547], [.83, .5, -.14], [0, .5, 1], .115, .026, M.leaf);
-  function petal(o, u, v, n, len, width, fallen) {
-    const rows = [];
-    const cols = 9;
-    const point = (t, q) => {
-      const terminal = t ** 5 * (1 - .25 * Math.exp(-(q * q) / .037));
-      const along = len * (t * (1 - t ** 4) + terminal);
-      const w = width * Math.sin(Math.PI * t * .93) ** .70 * (.85 + .15 * t);
-      return add(o, add(mul(u, along), add(mul(v, w * q), mul(n, (fallen ? .008 : .021) * Math.sin(Math.PI * t) - .009 * q * q * Math.sin(Math.PI * t) + .005 * t * t))));
+  box([0,-.066,.075],[6.60,.132,7.25],M.floor);
+  box([0,2.99,.075],[6.60,.15,7.25],M.wall);
+  for (const s of [-1,1]) {
+    box([s*3.27,1.47,.075],[.13,2.96,7.21],M.wall);
+    box([0,1.47,s*3.605+.075],[6.6,2.96,.13],M.wall);
+    for (const [y,w,h] of [[.067,.05,.134],[.14,.063,.015],[2.87,.08,.102],[2.804,.042,.033]]) {
+      box([s*3.20,y,.075],[w,h,7.1],M.trim);
+      box([0,y,s*3.54+.075],[6.44,h,w],M.trim);
+    }
+  }
+  // Tall sash, turned curtain pole and gently gathered linen.
+  const win = .97;
+  box([3.173,1.66,win],[.042,1.83,1.88],M.glass);
+  for(const i of [-1,1]) {
+    box([3.13,1.66,win+i*.949],[.126,1.99,.097],M.trim);
+    box([3.114,1.66+i*.919,win],[.11,.071,1.90],M.trim);
+    box([3.11,1.66,win+i*.47],[.07,1.81,.023],M.trim);
+  }
+  box([3.119,1.66,win],[.086,.061,1.84],M.trim);
+  box([3.114,1.66,win],[.091,1.81,.043],M.trim);
+  box([3.078,.722,win],[.25,.065,2.08],M.wood);
+  rod([2.923,2.71,-.37],[2.923,2.71,2.31],.017,.017,M.metal);
+  for (const s of [-1,1]) {
+    const curtain = (a,b) => {
+      const y=.07+b*2.64+.026*Math.sin(a*28)*(1-b);
+      const z=win+s*(.56+.69*a+.12*Math.sin(b*3.14));
+      const fold = a*31 + .93*Math.sin(4*b+4*a);
+      return [[2.92+.051*Math.sin(fold)+.01*Math.sin(2*fold),y,z],unit([-1,.04,s*2.2*Math.cos(fold)])];
     };
-    for (let k = 0; k <= 11; k++) {
-      const row = [];
-      for (let j = 0; j <= cols; j++) row.push(point(k / 11, 2 * j / cols - 1));
-      rows.push(row);
+    for(let i=0;i<68;i++) for(let j=0;j<16;j++){
+      const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>curtain(a/68,b/16));
+      quad(...q.map(e=>e[0]),M.muslin,q.map(e=>e[1]));
     }
-    for (let k = 0; k < 11; k++) for (let j = 0; j < cols; j++) {
-      grain = .82 + .13 * (k / 11) + .06 * Math.abs(2 * j / cols - 1);
-      quad(rows[k][j], rows[k + 1][j], rows[k + 1][j + 1], rows[k][j + 1], M.petal);
+  }
+  box([-.76,1.06,3.565],[1.04,2.13,.055],M.darkWood);
+  for(const x of [-1.3,-.22]) box([x,1.08,3.53],[.07,2.19,.105],M.trim);
+  box([-.76,2.17,3.53],[1.15,.073,.10],M.trim);
+  for (const y of [.56,1.57]) for(const x of [-.955,-.565]) {
+    box([x,y,3.53],[.36,.838,.049],M.wood,.021);
+    box([x,y,3.51],[.305,.773,.03],M.darkWood,.011);
+  }
+  box([-.304,.955,3.508],[.061,.155,.02],M.metal);
+  oval([-.304,.976,3.475],[.039,.039,.053],M.metal);
+  // Wardrobe and sideboard from the wide shot.
+  function cabinet(x,w,top,doors) {
+    const z=-3.103;
+    box([x,(top+.115)/2,z],[w,top-.115,.532],M.darkWood);
+    box([x,top-.033,z],[w+.06,.066,.6],M.wood,.014);
+    box([x,top-.076,z],[w+.035,.034,.57],M.darkWood);
+    box([x,.155,z],[w+.034,.059,.569],M.darkWood);
+    for(const s of [-1,1]) for(const t of [-1,1])
+      box([x+s*(w/2-.052),.07,z+t*.216],[.067,.14,.067],M.darkWood);
+    for(let i=0;i<doors;i++){
+      const xx=x+(w-.082)*((i+.5)/doors-.5);
+      grain=.895+i*.036;
+      box([xx,(top+.09)/2,z+.274],[(w-.096)/doors,top-.293,.032],M.wood,.007);
+      box([xx,(top+.09)/2,z+.286],[(w-.096)/doors-.089,top-.387,.028],M.darkWood,.012);
+      grain=1;
+      oval([xx+(i%2?-1:1)*((w-.096)/doors/2-.04),top*.555,z+.31],[.018,.018,.024],M.metal,10,6);
     }
-    grain = .87;
-    for (const q of [-.42, 0, .42]) {
-      const line = [];
-      for (let k = 0; k <= 7; k++) line.push(add(point(.10 + .10 * k, q * (k / 8)), mul(n, .0008)));
-      chain(line, line.map((_, i) => .00075 - i * .000053), M.pollen, 4);
+  }
+  cabinet(-2.456,.982,1.927,2);
+
+  lathe([-2.606,1.927,-3.099],[[0,.066],[.029,.11],[.119,.14],[.192,.107],[.206,.093],[.221,.104],[.22,.075]],M.ceramic);
+  const sideboardStart=groups[0].length;
+  cabinet(2.298,1.446,.924,3);
+  for(let i=0;i<4;i++){
+    box([1.995+i%2*.035,.942+i*.04,-3.055],[.342,.038,.227],i===2?M.book:M.darkWood,.004);
+    box([2.005+i%2*.035,.942+i*.04,-3.048],[.317,.028,.216],M.paper,.002);
+  }
+  lathe([2.605,.924,-3.11],[[0,.08],[.031,.083],[.132,.086],[.193,.034],[.272,.027],[.28,.033],[.284,.02]],M.ceramic);
+  for(let i=0;i<7;i++) {
+    const xx=2.596+Math.cos(i*2.4)*.132, y=1.43+.09*Math.sin(i*4.7);
+    chain([[2.605,1.195,-3.11],[xx,y,-3.098],[xx+.025,y-.088,-3.059]],[.003,.002,.001],M.stem);
+    oval([xx+.025,y-.077,-3.059],[.019,.039,.012],M.leaf,8,6);
+  }
+  // Set the low cupboard beside the entrance. Its silhouette would otherwise
+  // merge with the subtle shadow when viewed from the doorway.
+  for(let i=sideboardStart;i<groups[0].length;i+=8){
+    groups[0][i+2]=.15-groups[0][i+2];
+    groups[0][i+5]*=-1;
+  }
+  let prevLeaf;
+  for(let i=0;i<18;i++) {
+    const t=i/18;
+    const q=[-2.545+.685*Math.sin(t*2.07),1.983-.57*Math.pow(t,4),-2.99+.158*t];
+    if(i) rod(q,prevLeaf,.003,.003,M.stem);
+    prevLeaf=q;
+    oval([q[0]+.027*(i%2?1:-1),q[1]-.025,q[2]],[.034,.061,.014],M.leaf,8,6);
+  }
+  // Table: eased plank edges, narrow apron and tapered turned legs.
+  box([.107,.706,0],[1.134,.046,.833],M.wood,.009);
+  box([.107,.679,0],[1.099,.017,.802],M.darkWood,.006);
+  for(const x of [-.384,.598]) for(const z of [-.336,.336]) {
+    lathe([x,0,z],[[0,.027],[.019,.03],[.037,.026],[.448,.036],[.463,.04],[.477,.04],[.482,.035],[.527,.038],[.534,.043],[.56,.043],[.571,.035]],M.darkWood,16);
+    box([x,.617,z],[.082,.134,.082],M.darkWood,.004);
+  }
+  for(const x of [-.384,.598]) box([x,.627,0],[.042,.086,.654],M.darkWood);
+  for(const z of [-.336,.336]) {
+    box([.107,.627,z],[.973,.087,.038],M.darkWood);
+    box([.107,.588,z],[.973,.012,.043],M.wood,.005);
+  }
+  chair(-.794,-1);
+  chair(1.01,1);
+  const V=[.039,.729,-.024], F=[.014,1.199,.02];
+  lathe(V,[[0,.052],[.006,.059],[.012,.059],[.016,.054],[.033,.067],[.051,.079],[.072,.086],[.093,.087],[.111,.082],[.133,.069],[.158,.044],[.175,.035],[.19,.033],[.204,.036],[.209,.044],[.215,.044],[.218,.038],[.217,.032],[.204,.029],[.176,.028]],M.ceramic,56);
+  oval([V[0],.91,V[2]],[.03,.009,.03],M.black);
+  chain([[.038,.914,-.018],[.046,.988,-.013],[.041,1.034,.002],[.026,1.089,.014]],[.0046,.0045,.004,.0038],M.stem,12);
+  function blade(origin,direction,across,length,span,bend,mat) {
+    const axis=unit(direction), side=unit(across), normal=unit(cross(axis,side));
+    const at=(t,s)=>{
+      const petal = mat===M.petal;
+      const w=span*(petal?Math.pow(Math.max(0,Math.sin(Math.PI*t*.81)),.82)*(.68+.59*t):Math.pow(Math.max(.001,Math.sin(Math.PI*t)),.83));
+      const height=bend*t*t + w*(s*s*.34+.049*Math.sin(7*s+9*t));
+      const tip=petal?-Math.pow(t,6)*(.016*s*s+.016*Math.exp(-s*s*14.)):0;
+      return add(origin,add(mul(axis,length*t+tip),add(mul(side,w*s),mul(normal,height))));
+    };
+    for(let i=0;i<18;i++) for(let j=0;j<20;j++){
+      const t=i/18,s=j/10-1;
+      grain=mat===M.petal?1:.84+.29*t+.057*Math.cos(s*13.5+i*.07);
+      quad(at(t,s),at(t+1/18,s),at(t+1/18,s+.1),at(t,s+.1),mat);
     }
-    grain = 1;
+    grain=1;
   }
-  // Slightly cupped bifid petals echo the veins and the gold edge of the filmed flower.
-  branch = 1;
-  for (let k = 0; k < 5; k++) {
-    const h = Math.PI / 2 + k * TAU / 5 + .07 * Math.sin(k);
-    const u = [Math.cos(h), .88 * Math.sin(h), -.47 * Math.sin(h)];
-    const v = [-Math.sin(h), .88 * Math.cos(h), -.47 * Math.cos(h)];
-    petal(F, u, v, [0, .47, .88], .128 + .008 * Math.cos(k), .046, false);
+  blade([.04,1.042,.006],[1,.55,.24],[.2,-.6,.55],.085,.022,-.014,M.leaf);
+  blade([.043,.999,-.007],[-.83,.54,-.29],[.2,.52,.81],.089,.026,.023,M.leaf);
+  branch=1;
+  chain([[.026,1.089,.014],[.016,1.156,.016],F],[.0038,.0034,.0032],M.stem,12);
+  for(let i=0;i<5;i++) {
+    const a=i*TAU/5+1.28, c=Math.cos(a), s=Math.sin(a);
+    blade(F,[c,s,.05+.18*c-.18*s],[-s,c,.064*Math.cos(i)],.101+i%3*.005,.032,.023+i%2*.018,M.petal);
   }
-  oval(F, [.024, .023, .021], M.pollen, 16, 9);
-  branch = 2;
-  oval(F, [.011, .010, .009], M.stem, 11, 6);
-  const fallen = [[-.32, -.35, .4], [-.13, -.13, 2.8], [.18, -.30, 1.5], [.36, -.52, -.48], [.08, -.61, 2.2]];
-  for (const [x, z, h] of fallen) {
-    petal([x, .852, z], [Math.cos(h), .035, Math.sin(h)], [-Math.sin(h), 0, Math.cos(h)], [0, 1, 0], .125, .039, true);
+  oval(F,[.021,.021,.014],M.pollen);
+  for(let i=0;i<36;i++) {
+    const r=.018*Math.sqrt(i/36);
+    oval(add(F,[r*Math.sin(i*2.4),r*Math.cos(i*2.4),.014]),[.003,.003,.005],M.pollen,6,4);
   }
-  // Hands, gently curved fingers, overlapping cuffs and bent elbows.
-  function arm(shoulder, elbow, wrist, forward, palmUp) {
-    const dir = unit(forward),
-      side = unit(cross(Math.abs(dir[1]) > .85 ? [0, 0, 1] : [0, 1, 0], dir));
-    chain([shoulder, elbow, wrist], [.083, .068, .047], M.cloth, 14);
-    oval(elbow, [.071, .074, .067], M.cloth, 15, 8);
-    rod(add(wrist, mul(dir, -.021)), add(wrist, mul(dir, .016)), .049, .044, M.cloth, 14);
-    const palm = add(wrist, mul(dir, .058));
-    chain([wrist, palm, add(wrist, mul(dir, .105))], [.031, .045, .033], M.skin, 14);
-    for (let j = 0; j < 4; j++) {
-      const base = add(add(wrist, mul(dir, .091)), mul(side, (j - 1.5) * .018));
-      const a = add(base, mul(dir, .04 + (j === 1 ? .007 : 0)));
-      const b = add(add(a, mul(dir, .035 - (j === 3 ? .01 : 0))), [0, palmUp ? .014 : -.014, -.003]);
-      chain([base, a, b], [.010, .008, .005], M.skin, 8);
-      oval(b, [.005, .005, .005], M.skin, 8, 5);
+  branch=2;
+  chain([[.026,1.089,.014],[.009,1.123,.013],[-.01,1.132,.009],[-.034,1.123,.002],[-.053,1.092,-.003]],[.0038,.0036,.003,.0028,.003],M.stem,10);
+  oval([-.053,1.088,-.003],[.01,.016,.011],M.stem);
+  const fallen=[[-.125,.11,2.7],[.215,.154,.25],[.216,-.09,-.56],[.05,.17,1.38],[.407,.045,2.48]];
+  for(const [x,z,a] of fallen) {
+    const c=Math.cos(a),s=Math.sin(a);
+    blade([x,.737,z],[c,0,s],[s,0,-c],.096,.039,.006,M.petal);
+  }
+  branch=0;
+
+
+  // Sections measured on the two registered profile plates. Units here are
+  // millimetres. Each row contains station, lower/upper contour, radius and
+  // lateral offset. All outlines and projection textures share this origin.
+  const bodyPoint = (u,v,z) => [(u-1024)*.001,(1518-v)*.000975,z*.001];
+  function volume(m,axis,rows,segments=24,steps=3){
+    const rings=[];
+    for(let j=0;j<rows.length-1;j++) for(let k=0;k<steps;k++){
+      const t=k/steps;
+      const a=rows[Math.max(j-1,0)], b=rows[j], c=rows[j+1], d=rows[Math.min(j+2,rows.length-1)];
+      const row=b.map((v,i)=>v+.5*t*((c[i]-a[i])+t*((2*a[i]-5*v+4*c[i]-d[i])+t*(3*(v-c[i])+d[i]-a[i]))));
+      rings.push(row);
     }
-    const thumb = add(palm, mul(side, .032)),
-      tip = add(add(thumb, mul(side, .037)), mul(dir, .054));
-    rod(thumb, tip, .012, .006, M.skin, 8);
+    rings.push(rows[rows.length-1]);
+    const hoop=rings.map(([station,lo,hi,radius,center=0],k)=>Array.from({length:segments},(_,i)=>{
+      const a=TAU*i/segments, co=Math.cos(a), si=Math.sin(a);
+      const f=(m===M.curls||m===M.face&&station<260)?Math.sin(i*31.71+k*1.88)*.039:0;
+      const b=(lo+hi)/2+(hi-lo)*co*(.5+f);
+      const z=center+Math.max(0,radius)*(1+f)*si;
+      return axis==='x'?bodyPoint(station,b,z):bodyPoint(b,station,z);
+    }));
+    const normals=hoop.map((line,j)=>line.map((p,i)=>{
+      const t=sub(hoop[Math.min(j+1,hoop.length-1)][i],hoop[Math.max(j-1,0)][i]);
+      const s=sub(line[(i+1)%segments],line[(i+segments-1)%segments]);
+      return unit(axis==='x'?cross(t,s):cross(s,t));
+    }));
+    for(let j=1;j<hoop.length;j++) for(let i=0;i<segments;i++){
+      const a=(i+1)%segments, ids=[[j-1,i],[j-1,a],[j,a],[j,i]];
+      quad(...ids.map(([y,x])=>hoop[y][x]),m,ids.map(([y,x])=>normals[y][x]));
+    }
   }
-  branch = 1;
-  arm([-.45, 1.17, .33], [-.36, 1.02, .033], [-.145, 1.42, -.39], [.42, .7, -.59], false);
-  arm([-.817, 1.16, .34], [-.72, .91, .01], [-.43, 1.04, -.27], [.66, .31, -.67], true);
-  branch = 2;
-  arm([-.45, 1.17, .33], [-.34, .921, -.002], [-.15, .905, -.173], [.70, .25, -.68], true);
-  arm([-.817, 1.16, .34], [-.76, .944, .04], [-.56, .915, -.10], [.59, .16, -.79], false);
-  window.HeunjeokModel = {
-    groups: groups.map(g => new Float32Array(g)),
-    palette,
-    flower: F
-  };
+  // Head, fringe and nape. The outer curls use the fine alpha silhouette.
+  volume(M.face,'y',[
+    [43,437,450,4],[63,390,533,76],[93,355,566,112],[144,319,601,132],
+    [190,311,609,136],[224,315,589,131],[251,326,574,122],[274,335,552,108],
+    [295,361,560,95],[305,382,544,85],[317,399,532,72],[330,423,522,61],
+    [350,470,505,38],[356,485,497,7],[357,491,491,0]
+  ],36);
+  volume(M.curls,'y',[
+    [26,437,485,24],[50,325,578,57],[110,291,642,133],[185,273,659,148],
+    [233,287,643,138],[249,301,618,124],[262,314,576,106],[276,327,542,84],[285,344,444,78],
+    [295,362,393,28]
+  ],42);
+  volume(M.neck,'y',[[226,338,455,70],[276,327,470,78],[327,286,450,75],[369,264,401,72],[403,258,370,50]]);
+  volume(M.knit,'y',[
+    [306,275,306,52],[329,253,351,99],[373,211,391,148],[428,174,426,181],
+    [509,146,438,182],[599,111,442,168],[698,95,433,164],[764,83,430,165],
+    [828,73,420,184],[884,82,394,189],[942,107,329,160],[965,155,269,101]
+  ],34);
+  // Far sleeve and the resting hand stay on the lap in both cuts.
+  volume(M.farSleeve,'y',[[372,236,301,34,-127],[438,179,377,90,-155],[555,235,414,87,-174],
+    [653,281,462,73,-188],[730,314,456,78,-179],[790,363,443,59,-164],[819,395,415,14,-157]]);
+  volume(M.farSleeve,'x',[[333,733,787,37,-175],[397,712,837,72,-172],[475,752,844,66,-145],
+    [536,787,857,53,-136],[566,802,861,43,-126]]);
+  volume(M.palmRest,'x',[[539,835,846,15,-130],[570,825,866,47,-132],[627,831,873,46,-129],
+    [659,849,888,37,-129],[681,877,896,19,-127],[684,888,892,4,-124]],18);
+  // Seat, legs and shoes. The far leg is set slightly farther forwards.
+  for(const far of [false,true]) {
+    const z=far?-115:115;
+    grain=far?.78:1;
+    volume(M.trousers,'x',[
+      [98,907,937,39,z*.4],[157,893,1016,124,z*.68],[278,864,1044,133,z*.74],
+      [437,846,1076,111,z],[579,869,1085,102,z],[680,885,1071,99,z],
+      [730,914,1025,80,z],[744,956,988,38,z]
+    ]);
+    volume(M.trousers,'y',[
+      [886,617,647,32,z],[926,545,728,90,z],[1000,489,748,104,z],[1118,504,728,98,z],
+      [1213,522,746,88,z],[1306,529,762,94,z],[1382,534,764,91,z],[1419,546,735,72,z]
+    ].map(([y,a,b,r,z])=>[y,a+(far?Math.min(69,(y-884)*.25):0),b+(far?52:0),r,z]));
+    volume(M.trousers,'x',[[545,1420,1499,44,z],[590,1346,1507,72,z],[688,1362,1502,70,z],
+      [750,1420,1516,70,z],[837,1452,1512,62,z],[875,1473,1502,32,z],[882,1485,1493,5,z]]
+      .map(([x,a,b,r,z])=>[x+(far?55:0),a,b,r,z]));
+  }
+  grain=1;
+  branch=1;
+  volume(M.sleeve,'x',[
+    [167,463,507,36,136],[206,409,571,83,163],[261,396,609,104,173],
+    [343,453,657,99,199],[425,515,701,82,213],[491,560,724,82,213],
+    [535,577,719,73,201],[591,546,691,74,186],[655,497,637,70,166],
+    [694,474,589,60,145],[739,449,527,53,132],[753,464,506,43,127],[757,478,489,30,127]
+  ],32);
+  volume(M.palm,'x',[
+    [710,466,493,26,132],[746,432,478,29,129],[773,403,458,35,120],[810,368,446,48,109],
+    [849,356,437,51,99],[877,350,430,44,92],[912,347,419,35,81],
+    [935,344,393,21,72],[954,358,375,5,66]
+  ],30);
+  branch=2;
+  volume(M.sleeve,'y',[[407,238,292,34,162],[449,218,367,94,171],[530,226,366,85,188],
+    [643,235,375,77,190],[721,252,375,72,195],[763,274,349,56,196],[777,305,330,33,190]]);
+  volume(M.sleeve,'x',[[253,696,734,55,196],[316,686,773,78,196],[393,676,785,78,179],
+    [462,700,777,61,166],[529,712,775,54,154],[564,717,770,46,141]]);
+  volume(M.palm,'x',[[536,722,766,36,145],[586,711,761,33,133],[644,683,756,49,122],
+    [713,679,759,49,113],[773,682,741,33,99],[806,686,719,10,87]]);
+  window.HeunjeokModel={ groups:groups.map(g=>new Float32Array(g)), palette, flower:F, fallen };
 })();
