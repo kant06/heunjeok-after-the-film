@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-room="c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111215">
+<meta name="description" content="Step into the charcoal room from Traces. Look closely at the flower, the hand and the empty chair, and keep a private note.">
+<title>Traces · The Room After the Film</title>
+<link rel="icon" href="../assets/seal.svg">
+<link rel="preload" as="image" href="../assets/art/c.webp">
+<link rel="preload" as="font" href="../assets/type/roman.woff" type="font/woff" crossorigin>
+<link rel="preload" as="font" href="../assets/type/italic.woff" type="font/woff" crossorigin>
+<link rel="stylesheet" href="../room.css">
+<script src="../room.js" defer data-base="../"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M11 11h1v5m-1.2 0h2.5M12 7.5v.3"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12c5.7-10 15.3-10 21 0-5.7 10-15.3 10-21 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="door" viewBox="0 0 24 24"><path d="M2 21h11m-8 0V4l11-2.2v20.4L5 20.5M16 5h3v16h3M12.8 12v1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></symbol>
+<symbol id="look" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.75"/><circle cx="12" cy="12" r="1.25"/><path d="M12 2v4m10 6h-4m-6 10v-4M2 12h4"/></symbol>
+</defs></svg>
+<main id="gallery" data-view="room">
+  <div id="world" aria-label="Room artwork">
+    <div id="wash"></div>
+    <div id="sphere" role="region" aria-label="360° room. Drag or use the arrow keys to look around. Press Home to face the table." tabindex="-1" hidden><div id="cube" aria-hidden="true"></div></div>
+    <div id="pan">
+      <div id="art"><img id="still" src="../assets/art/c.webp" alt=""></div>
+      <div id="points" role="group" aria-label="Explore an object"></div>
+    </div>
+    <div id="shade"></div>
+  </div>
+  <header class="hud">
+    <button id="home" aria-label="Return to the whole room" title="The whole room"><img src="../assets/seal.svg" alt=""></button>
+    <nav aria-label="Viewing options">
+      <button id="sound" aria-pressed="false"><i class="bars" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Play sound</span></button>
+      <span class="line"></span>
+      <button id="help"><svg><use href="#book"/></svg>Guide</button>
+      <button id="fullBtn" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#full"/></svg></button>
+    </nav>
+  </header>
+  <section id="intro" class="hud">
+    <h1>What <em>remains</em></h1>
+    <p>Select a point of light to look closer.</p>
+    <button type="button" id="enter" class="pill"><svg><use href="#door"/></svg>Enter the room</button>
+  </section>
+  <footer id="dock" class="hud">
+    <nav id="rooms" aria-label="Three moments in the room">
+      <a href="../a/" data-id="a" aria-label="Hands at rest" title="Hands at rest"><img src="../assets/art/a.webp" alt=""></a>
+      <a href="../b/" data-id="b" aria-label="Hands tending the flower" title="Hands tending the flower"><img src="../assets/art/b.webp" alt=""></a>
+      <a href="../c/" data-id="c" aria-label="Light on the table" title="Light on the table"><img src="../assets/art/c.webp" alt=""></a>
+    </nav>
+    <button id="quiet" aria-label="View artwork"><svg><use href="#eye"/></svg><span>View artwork</span></button>
+  </footer>
+  <nav id="subjects" class="hud" aria-label="Objects in the room" hidden></nav>
+  <button id="back" class="hud pill" hidden><svg><use href="#door"/></svg>Step back</button>
+  <div id="turnHint" class="hud" hidden><svg aria-hidden="true" viewBox="0 0 30 22"><ellipse cx="15" cy="11" rx="13" ry="6"/><ellipse cx="15" cy="11" rx="5" ry="10"/></svg>Drag to look around</div>
+  <button id="centerView" class="hud ring" title="Face the table" aria-label="Face the table" hidden><svg aria-hidden="true"><use href="#look"/></svg></button>
+  <section id="reading" aria-labelledby="object" class="hud" hidden>
+    <button id="leave" class="ring" aria-label="Close detail"><svg><use href="#close"/></svg></button>
+    <h2 id="object"></h2><p id="meaning"></p>
+    <textarea id="thought" rows="4" placeholder="Your thoughts…" aria-label="Your thoughts" maxlength="4000"></textarea>
+    <div class="privacy"><svg><use href="#lock"/></svg><span id="state" role="status">Private to this tab</span></div>
+  </section>
+  <button id="reveal" class="ring" hidden aria-label="Show controls" title="Show controls"><svg><use href="#close"/></svg></button>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <button class="ring" id="done" aria-label="Close guide"><svg><use href="#close"/></svg></button>
+    <img class="sign" src="../assets/seal.svg" alt="">
+    <h2 id="guideTitle">Room guide</h2>
+    <p>Follow the points of light to the flower, the hand and the chair. Each one opens a detail from <em>Traces</em> and a space to write.</p>
+    <p>Enter the room to see the table from the seated figure’s point of view. Drag in any direction to look all the way around, up to the ceiling or down to your lap. Use the crosshair to face the table again.</p>
+    <p>Notes stay in this tab for the session. No one else receives them.</p>
+    <p class="keys">In the room, use the arrow keys to look around and Home to face the table. In a detail, use left and right to switch objects. Press Escape to step back.</p>
+  </dialog>
+  <div id="message" role="status" aria-live="polite"></div>
+</main>
+<audio id="tone" loop preload="none" src="../assets/room-tone.m4a"></audio>
+</body></html>
