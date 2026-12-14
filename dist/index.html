@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111215">
-<meta name="description" content="Step into the charcoal room from Traces. Look closely at the flower, the hand and the empty chair, and keep a private note.">
+<meta name="description" content="Step into the charcoal room from Traces. Look closely at the flower, the hand and the empty chair, and share a thought anonymously.">
 <title>Traces · The Room After the Film</title>
 <link rel="icon" href="./assets/seal.svg">
 <link rel="preload" as="image" href="./assets/art/a.webp">
@@ -64,7 +64,20 @@
     <button id="leave" class="ring" aria-label="Close detail"><svg><use href="#close"/></svg></button>
     <h2 id="object"></h2><p id="meaning"></p>
     <textarea id="thought" rows="4" placeholder="Your thoughts…" aria-label="Your thoughts" maxlength="4000"></textarea>
-    <div class="privacy"><svg><use href="#lock"/></svg><span id="state" role="status">Private to this tab</span></div>
+    <div class="postActions">
+      <span class="privacy"><svg aria-hidden="true"><use href="#lock"/></svg><span id="state">Private until posted</span></span>
+      <button id="post" type="button" disabled>Post anonymously</button>
+    </div>
+    <p id="postStatus" role="status"></p>
+    <section id="shared" aria-labelledby="sharedTitle">
+      <div class="sharedHeading">
+        <h3 id="sharedTitle">Shared thoughts</h3>
+        <button id="refresh" type="button" aria-label="Refresh shared thoughts" title="Refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.7 6M20 4v6h-6"/></svg></button>
+      </div>
+      <ul id="sharedList"></ul>
+      <p id="loadState" role="status"></p>
+      <button id="older" type="button" hidden>Show more</button>
+    </section>
   </section>
   <button id="reveal" class="ring" hidden aria-label="Show controls" title="Show controls"><svg><use href="#close"/></svg></button>
   <dialog id="guide" aria-labelledby="guideTitle">
@@ -73,7 +86,7 @@
     <h2 id="guideTitle">Room guide</h2>
     <p>Follow the points of light to the flower, the hand and the chair. Each one opens a detail from <em>Traces</em> and a space to write.</p>
     <p>Enter the room to see the table from the seated figure’s point of view. Drag in any direction to look all the way around, up to the ceiling or down to your lap. Use the crosshair to face the table again.</p>
-    <p>Notes stay in this tab for the session. No one else receives them.</p>
+    <p>Drafts stay in this tab. Choose “Post anonymously” to share your words with everyone who visits this object in this room. You can delete your post from the same browser.</p>
     <p class="keys">In the room, use the arrow keys to look around and Home to face the table. In a detail, use left and right to switch objects. Press Escape to step back.</p>
   </dialog>
   <div id="message" role="status" aria-live="polite"></div>

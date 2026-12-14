@@ -259,12 +259,163 @@
   const noteKey=()=>id+'.'+subjects[object];
   const label=i=>id==='c'&&i===0?'Petals':i===3&&id==='c'?'Shadow':labels[i];
   function notify(t){$('message').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',2600)}
-  function saveNote(){
-    drafts[noteKey()]=note.value;
-    try{sessionStorage.setItem(storeKey,JSON.stringify(drafts));$('state').textContent=note.value?'Saved in this tab':'Private to this tab'}
-    catch{$('state').textContent='Kept until you close this page'}
+  // The only request with draft content is initiated by an explicit Post click.
+  const api = new URL('api/thoughts', root);
+  const postButton = $('post'), list = $('sharedList'), more = $('older');
+  const threads = new Map();
+  const own = new Map();
+  const ownershipKey = id => 'traces.thought.delete.' + id;
+  function remember(id, token) {
+    if (token) own.set(id, token); else own.delete(id);
+    try {
+      if (token) localStorage.setItem(ownershipKey(id), token);
+      else localStorage.removeItem(ownershipKey(id));
+    } catch {}
   }
-  note.addEventListener('input',saveNote);
+  function authorToken(id) {
+    try { return localStorage.getItem(ownershipKey(id)) || own.get(id); }
+    catch { return own.get(id); }
+  }
+  function saveDraft(key, value) {
+    drafts[key] = value;
+    try { sessionStorage.setItem(storeKey, JSON.stringify(drafts)); } catch {}
+  }
+  function currentThread() {
+    const key = noteKey();
+    if (!threads.has(key)) threads.set(key, {
+      key, topic: {room:id, object:subjects[object]}, items:[], next:null,
+      pending:false, notice:'', error:'', loadId:0, loading:false
+    });
+    return threads.get(key);
+  }
+  const visible = t => mode === 'detail' && t.key === noteKey();
+  function composer(t) {
+    if (!visible(t)) return;
+    const blank = !/[^\s\p{Cf}]/u.test(note.value);
+    postButton.disabled = local || t.pending || blank || note.value.length > 4000;
+    postButton.textContent = t.pending ? 'Posting…' : 'Post anonymously';
+    $('state').textContent = local ? 'Offline draft' : 'Private until posted';
+    $('postStatus').textContent = t.notice;
+  }
+  note.addEventListener('input', () => {
+    const t = currentThread();
+    saveDraft(t.key, note.value);
+    t.notice = '';
+    composer(t);
+  });
+  async function request(method, payload) {
+    const target = new URL(api);
+    const options = {method, cache:'no-store', signal:AbortSignal.timeout(15000)};
+    if (method === 'GET') target.search = new URLSearchParams(payload);
+    else {
+      options.headers = {'Content-Type':'application/json'};
+      options.body = JSON.stringify(payload);
+    }
+    const result = await fetch(target, options);
+    if (!result.ok) throw Object.assign(new Error('Request failed'), {status:result.status});
+    return result.json();
+  }
+  function renderThread(t) {
+    if (!visible(t)) return;
+    list.replaceChildren();
+    for (const item of t.items) {
+      const li = document.createElement('li'), body = document.createElement('p');
+      body.dir = 'auto';
+      body.textContent = item.text;
+      li.append(body);
+      const token = authorToken(item.id);
+      if (token) {
+        const remove = document.createElement('button');
+        remove.textContent = 'Delete';
+        remove.setAttribute('aria-label', 'Delete your thought');
+        remove.onclick = async () => {
+          if (!confirm('Delete your shared thought?')) return;
+          remove.disabled = true;
+          try {
+            await request('DELETE', {...t.topic, id:item.id, token});
+          } catch (e) {
+            if (e.status !== 404) {
+              remove.disabled = false;
+              t.notice = 'Could not delete your thought. Please try again.';
+              composer(t);
+              return;
+            }
+          }
+          remember(item.id, null);
+          t.items = t.items.filter(entry => entry.id !== item.id);
+          t.notice = 'Thought deleted.';
+          composer(t);
+          renderThread(t);
+          loadThread(t);
+        };
+        li.append(remove);
+      }
+      list.append(li);
+    }
+    more.hidden = !t.next;
+    more.disabled = t.loading;
+    $('refresh').disabled = t.loading;
+    $('loadState').textContent = t.error || (t.loading ? 'Loading…' : t.items.length ? '' : 'No thoughts shared yet.');
+  }
+  async function loadThread(t, before = null) {
+    if (local) return;
+    const seq = ++t.loadId;
+    t.loading = true;
+    t.error = '';
+    renderThread(t);
+    try {
+      const page = await request('GET', before ? {...t.topic, before} : t.topic);
+      if (seq !== t.loadId) return;
+      if (!Array.isArray(page.items)) throw new Error('Invalid response');
+      t.items = before ? t.items.concat(page.items) : page.items;
+      t.next = page.next;
+    } catch {
+      if (seq === t.loadId) t.error = 'Could not load thoughts. Try refreshing.';
+    } finally {
+      if (seq === t.loadId) { t.loading = false; renderThread(t); }
+    }
+  }
+  $('refresh').onclick = () => loadThread(currentThread());
+  more.onclick = () => { const t = currentThread(); loadThread(t, t.next); };
+  postButton.onclick = async () => {
+    const t = currentThread(), value = note.value, text = value.trim();
+    if (t.pending || postButton.disabled || !text) return;
+    // Retrying a failed upload of the same draft reuses a private, per-post key.
+    if (t.retry?.text !== text) t.retry = {text, token:crypto.randomUUID()};
+    const {token} = t.retry;
+    t.pending = true;
+    t.notice = '';
+    composer(t);
+    try {
+      const {item} = await request('POST', {...t.topic, text, token});
+      if (!Number.isSafeInteger(item?.id) || item.text !== text) throw new Error('No confirmation');
+      remember(item.id, token);
+      t.retry = null;
+      // People can keep typing or move to another object during this request.
+      if (drafts[t.key] === value) {
+        saveDraft(t.key, '');
+        if (visible(t)) note.value = '';
+      }
+      t.notice = 'Posted anonymously.';
+      t.items = [item, ...t.items.filter(old => old.id !== item.id)];
+      renderThread(t);
+      loadThread(t);
+    } catch (e) {
+      t.notice = e.status === 429 ? 'Please wait a minute before posting again.' :
+        'Could not confirm your post. Your draft is here. Try again.';
+    } finally {
+      t.pending = false;
+      composer(t);
+    }
+  };
+  function openThread() {
+    const t = currentThread();
+    note.value = drafts[t.key] || '';
+    t.notice = '';
+    composer(t);
+    $('shared').hidden = local;
+    loadThread(t);
+  }
   function place(){
     const W=gallery.clientWidth,H=gallery.clientHeight,mobile=narrow.matches,ratio=16/9;
     let w,h,l,t,blend=0;
@@ -356,8 +507,8 @@
     points.children[1].hidden=mode==='table'&&id!=='b';
     if(detail){
       $('object').textContent=id==='c'&&object===3?'Where the shadow was':label(object);
-      $('meaning').textContent=data.texts[object];note.value=drafts[noteKey()]||'';
-      $('state').textContent=note.value?'Saved in this tab':'Private to this tab';
+      $('meaning').textContent=data.texts[object];
+      openThread();
     }
     paint(detail?data.detail[object][0]:room?id:data.table);
   }
