@@ -4,8 +4,21 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/a", "destination": "/a/index.html" },
-    { "source": "/b", "destination": "/b/index.html" },
-    { "source": "/c", "destination": "/c/index.html" }
+    {
+      "source": "/api/thoughts",
+      "destination": "https://heunjeok-after-the-film.tidybluebell6.chatgpt.site/api/thoughts"
+    },
+    {
+      "source": "/a",
+      "destination": "/a/index.html"
+    },
+    {
+      "source": "/b",
+      "destination": "/b/index.html"
+    },
+    {
+      "source": "/c",
+      "destination": "/c/index.html"
+    }
   ]
 }
