@@ -315,6 +315,71 @@
     if (!result.ok) throw Object.assign(new Error('Request failed'), {status:result.status});
     return result.json();
   }
+  // Inline confirmation also works when a webview blocks native dialogs.
+  function deletionControls(t, id, token) {
+    const actions = document.createElement('div');
+    actions.className = 'thoughtActions';
+    function add(label, onClick) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.disabled = !!t.deleting;
+      button.onclick = onClick;
+      actions.append(button);
+      return button;
+    }
+    function ask(confirming) {
+      if (t.deleting || !visible(t)) return;
+      t.confirmId = confirming ? id : null;
+      t.deleteError = null;
+      renderThread(t);
+      list.querySelector('[data-owner-id="' + id + '"] button')?.focus({preventScroll:true});
+    }
+    actions.dataset.ownerId = id;
+    if (t.deleting === id) {
+      actions.setAttribute('role', 'status');
+      actions.textContent = 'Deleting…';
+    } else if (t.confirmId === id) {
+      // Cancel occupies the old Delete position so a double tap cannot confirm.
+      add('Cancel', () => ask(false));
+      add('Confirm delete', () => deleteThought(t, id, token)).className = 'confirmDelete';
+    } else {
+      add('Delete', () => ask(true)).setAttribute('aria-label', 'Delete your thought');
+    }
+    if (t.deleteError === id) {
+      const error = document.createElement('span');
+      error.setAttribute('role', 'alert');
+      error.textContent = 'Could not confirm deletion. Refresh or try again.';
+      actions.append(error);
+    }
+    return actions;
+  }
+  async function deleteThought(t, id, token) {
+    if (!visible(t) || t.confirmId !== id || t.deleting) return;
+    t.confirmId = null;
+    t.deleting = id;
+    t.notice = '';
+    composer(t);
+    renderThread(t);
+    try {
+      const result = await request('POST', {...t.topic, action:'delete', id, token});
+      if (result?.ok !== true) throw new Error('Deletion was not confirmed');
+      // Never let a list request started before deletion put the row back.
+      ++t.loadId;
+      t.loading = false;
+      remember(id, null);
+      t.items = t.items.filter(entry => entry.id !== id);
+      t.notice = 'Thought deleted.';
+      if (visible(t)) notify(t.notice);
+    } catch {
+      // A 404 may also indicate a missing route or a mismatched key.
+      t.deleteError = id;
+    } finally {
+      t.deleting = null;
+      composer(t);
+      renderThread(t);
+    }
+  }
   function renderThread(t) {
     if (!visible(t)) return;
     list.replaceChildren();
@@ -324,32 +389,7 @@
       body.textContent = item.text;
       li.append(body);
       const token = authorToken(item.id);
-      if (token) {
-        const remove = document.createElement('button');
-        remove.textContent = 'Delete';
-        remove.setAttribute('aria-label', 'Delete your thought');
-        remove.onclick = async () => {
-          if (!confirm('Delete your shared thought?')) return;
-          remove.disabled = true;
-          try {
-            await request('DELETE', {...t.topic, id:item.id, token});
-          } catch (e) {
-            if (e.status !== 404) {
-              remove.disabled = false;
-              t.notice = 'Could not delete your thought. Please try again.';
-              composer(t);
-              return;
-            }
-          }
-          remember(item.id, null);
-          t.items = t.items.filter(entry => entry.id !== item.id);
-          t.notice = 'Thought deleted.';
-          composer(t);
-          renderThread(t);
-          loadThread(t);
-        };
-        li.append(remove);
-      }
+      if (token) li.append(deletionControls(t, item.id, token));
       list.append(li);
     }
     more.hidden = !t.next;
@@ -410,6 +450,7 @@
   };
   function openThread() {
     const t = currentThread();
+    t.confirmId = null;
     note.value = drafts[t.key] || '';
     t.notice = '';
     composer(t);
@@ -561,6 +602,10 @@
   addEventListener('keydown',e=>{
     if($('guide').open)return;
     if(e.key==='Escape'){
+      if(mode==='detail' && currentThread().confirmId){
+        const t = currentThread();
+        t.confirmId = null; renderThread(t); return;
+      }
       if(quiet)clean(false);else if(mode==='detail')closeReading();else if(mode==='table')home();
       return
     }
