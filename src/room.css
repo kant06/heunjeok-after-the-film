@@ -143,3 +143,28 @@ textarea::placeholder{color:#d2cdc7b0}
  #centerView{bottom:78px}
  #turnHint{bottom:88px}
 }
+
+/* Keep the reading panel and its controls inside the artwork, including on phones. */
+#reading{overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:9px}
+#reading textarea{margin-bottom:13px}
+.postActions,.sharedHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.privacy{line-height:1.35;font-size:.84rem;text-wrap:balance}
+#post{flex:none;min-height:44px;padding:10px 17px;font-size:.91rem;line-height:1.35;border-radius:26px;background:var(--gold);border:1px solid var(--gold);color:#251c10}
+#post:hover:enabled{background:#ffe6be}
+#post:disabled{background:#efd3a60c;color:#d0bb99;border-color:#dec49a73;cursor:default}
+#postStatus,#loadState{font-size:.88rem;line-height:1.5;color:#cec9be}
+#postStatus:not(:empty){margin-top:10px;color:var(--gold)}
+#shared{margin-top:23px;padding-top:12px;border-top:1px solid #efd3a635}
+#sharedTitle{font:400 1.7rem/1.2 Ink,Georgia,serif;letter-spacing:-.02em;color:var(--gold);margin:0}
+#refresh{width:40px;height:40px;border-radius:50%;color:#d7c9af}
+#refresh svg{width:18px;height:18px}
+#refresh:hover:enabled{background:#efd3a617;color:var(--gold)}
+#refresh:disabled,#older:disabled{opacity:.5;cursor:default}
+#sharedList{list-style:none;margin:0;padding:0}
+#sharedList li{padding:14px 0;border-bottom:1px solid #efd3a628}
+#sharedList p{font-size:1rem;line-height:1.6;color:#f3eee5e8;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#sharedList button,#older{min-height:36px;font-size:.86rem;color:#d9c7a9;text-decoration:underline;text-underline-offset:4px}
+#older{margin-top:6px}
+#loadState:not(:empty){margin-top:6px}
+@media(max-width:360px){#post{padding:10px 12px;font-size:.875rem}.privacy{font-size:.77rem}}
+@media(max-height:840px){#reading textarea{height:90px}#shared{margin-top:18px;padding-top:9px}}
